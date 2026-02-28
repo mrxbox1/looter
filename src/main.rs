@@ -61,6 +61,10 @@ async fn main() {
         speed: 150.0,
         texture: load_texture("textures/tposeguy.png").await.unwrap()
     };
+
+
+    // tileset & tilemap things
+    let tileset = load_texture("textures/tileset.png").await.unwrap();
     
     
     // gameloop
