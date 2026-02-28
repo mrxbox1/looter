@@ -1,42 +1,69 @@
 use macroquad::prelude::*;
 
+// keyboard config stuff
+const PLAYER_RIGHT:     macroquad::input::KeyCode = KeyCode::D;
+const PLAYER_LEFT:      macroquad::input::KeyCode = KeyCode::A;
+const PLAYER_UP:        macroquad::input::KeyCode = KeyCode::W;
+const PLAYER_DOWN:      macroquad::input::KeyCode = KeyCode::S;
+
+
+
+// player
 struct Player {
     pos_x: f32,
     pos_y: f32,
-    speed: f32
+    speed: f32,
+    texture: Texture2D
 }
 
 
 
+// player render functions
 fn render_player(player: &Player) {
     draw_rectangle(player.pos_x, player.pos_y, 32.0, 32.0, YELLOW);
+    draw_texture(&player.texture, player.pos_x, player.pos_y, WHITE);
 }
 
 fn update_player(player: &mut Player, deltatime: &f32) {
-    if is_key_down(KeyCode::Right) || is_key_down(KeyCode::D) {
+    if is_key_down(PLAYER_RIGHT) {
         player.pos_x += player.speed * deltatime
     }
-    if is_key_down(KeyCode::Left) || is_key_down(KeyCode::A) {
+    if is_key_down(PLAYER_LEFT) {
         player.pos_x -= player.speed * deltatime
     }
-    if is_key_down(KeyCode::Up) || is_key_down(KeyCode::W) {
+    if is_key_down(PLAYER_UP) {
         player.pos_y -= player.speed * deltatime
     }
-    if is_key_down(KeyCode::Down) || is_key_down(KeyCode::S) {
+    if is_key_down(PLAYER_DOWN) {
         player.pos_y += player.speed * deltatime
     }
 }
 
 
-#[macroquad::main("Looter")]
+
+// game init
+#[macroquad::main("Looter",                             // window title
+                  640, 480,                             // window width, height
+                  true,                                 // scaling for high DPI
+                  false,                                // fullscreen
+                  1,                                    // MSAA sample count
+                  true)]                                // window resizable
 async fn main() {
     
+    // do this so we don't get visual garbage
+    set_default_filter_mode(FilterMode::Nearest);
+    
+
+    // player struct
     let mut player = Player {
         pos_x: 0.0,
         pos_y: 0.0,
-        speed: 150.0
+        speed: 150.0,
+        texture: load_texture("textures/tposeguy.png").await.unwrap()
     };
-
+    
+    
+    // gameloop
     loop {
         // update deltatime
         let deltatime: f32 = get_frame_time();
