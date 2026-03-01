@@ -20,16 +20,32 @@ struct Player {
     texture: Texture2D
 }
 
+// enemy
+struct Enemy {
+    pos_x: f32,
+    pos_y: f32,
+    speed: f32,
+    texture: Texture2D,
+    follow: i32
+}
+
+// coin
+struct Coin {
+    pos_x: f32,
+    pos_y: f32,
+    texture: Texture2D
+}
+
 
 
 // player impl
 impl Player {
-    fn render_player(&self) {
-        draw_rectangle(self.pos_x, self.pos_y, 32.0, 32.0, YELLOW);
+    fn render(&self) {
+        //draw_rectangle(self.pos_x, self.pos_y, 32.0, 32.0, YELLOW);
         draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
     }
 
-    fn update_player(&mut self, deltatime: &f32) {
+    fn update(&mut self, deltatime: &f32) {
         if is_key_down(PLAYER_RIGHT) {
             self.pos_x += self.speed * deltatime
         }
@@ -45,6 +61,56 @@ impl Player {
         
         self.pos_x = clamp(self.pos_x, 0.0, WINDOW_WIDTH as f32 - 32.0);
         self.pos_y = clamp(self.pos_y, 0.0, WINDOW_HEIGHT as f32 - 32.0);
+    }
+}
+
+// enemy impl
+impl Enemy {
+    fn render(&self) {
+        draw_rectangle(self.pos_x, self.pos_y, 32.0, 32.0, RED);
+        draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
+    }
+
+    fn update(&mut self, deltatime: &f32, player: &Player) {
+        /*
+        if is_key_down(PLAYER_RIGHT) {
+            self.pos_x += self.speed * deltatime
+        }
+        if is_key_down(PLAYER_LEFT) {
+            self.pos_x -= self.speed * deltatime
+        }
+        if is_key_down(PLAYER_UP) {
+            self.pos_y -= self.speed * deltatime
+        }
+        if is_key_down(PLAYER_DOWN) {
+            self.pos_y += self.speed * deltatime
+        }
+        */
+        
+        // self.follow = -1? run from the player
+        // otherwise, follow the player
+        if self.pos_x < player.pos_x {
+            self.pos_x += self.speed * deltatime * self.follow as f32
+        }
+        if self.pos_x > player.pos_x {
+            self.pos_x -= self.speed * deltatime * self.follow as f32
+        }
+        if self.pos_y > player.pos_y {
+            self.pos_y -= self.speed * deltatime * self.follow as f32
+        }
+        if self.pos_y < player.pos_y {
+            self.pos_y += self.speed * deltatime * self.follow as f32
+        }
+
+        self.pos_x = clamp(self.pos_x, 0.0, WINDOW_WIDTH as f32 - 32.0);
+        self.pos_y = clamp(self.pos_y, 0.0, WINDOW_HEIGHT as f32 - 32.0);
+    }
+}
+
+impl Coin {
+    fn render(&self) {
+        draw_rectangle(self.pos_x, self.pos_y, 8.0, 8.0, YELLOW);
+        //draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
     }
 }
 
@@ -71,6 +137,33 @@ async fn main() {
         speed: 150.0,
         texture: load_texture("textures/tposeguy.png").await.unwrap()
     };
+
+
+    let mut enemies: Vec<Enemy> = 
+        vec![
+            Enemy {
+                pos_x: 69.0,
+                pos_y: 100.0,
+                speed: 100.0,
+                texture: load_texture("textures/pissedenemy.png").await.unwrap(),
+                follow: -1
+            },
+            Enemy {
+                pos_x: 99.0,
+                pos_y: 100.0,
+                speed: 21.0,
+                texture: load_texture("textures/pissedenemy.png").await.unwrap(),
+                follow: -1
+            }
+    ];
+
+    let mut coins: Vec<Coin> = vec![
+        Coin {
+            pos_x: 56.0,
+            pos_y: 87.0,
+            texture: load_texture("textures/tposeguy.png").await.unwrap()
+        }
+    ];
     
     
     // gameloop
@@ -86,8 +179,20 @@ async fn main() {
 
         
         // render and update the player
-        player.render_player();
-        player.update_player(&deltatime);
+        player.render();
+        player.update(&deltatime);
+
+
+        // render and update enemies
+        for enemy in &mut enemies {
+            enemy.render();
+            enemy.update(&deltatime, &player);
+        }
+
+        // render coins
+        for coin in &mut coins {
+            coin.render();
+        }
 
         
         // draw the version text
