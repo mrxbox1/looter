@@ -33,7 +33,8 @@ struct Enemy {
 struct Coin {
     pos_x: f32,
     pos_y: f32,
-    texture: Texture2D
+    texture: Texture2D,
+    gone: bool
 }
 
 
@@ -100,9 +101,19 @@ impl Enemy {
 }
 
 impl Coin {
-    fn render(&self) {
-        draw_rectangle(self.pos_x, self.pos_y, 8.0, 8.0, YELLOW);
-        //draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
+    fn render(&mut self, player: &Player, coincount: &mut i32) {
+        if self.gone == false {
+
+            draw_rectangle(self.pos_x, self.pos_y, 8.0, 8.0, YELLOW);
+            //draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
+            
+            if Rect::new(self.pos_x + 8.0, self.pos_y + 8.0, 16.0, 16.0)
+                .overlaps(
+                    &Rect::new(player.pos_x + 8.0, player.pos_y + 8.0, 16.0, 16.0)) {
+                *coincount += 1;
+                self.gone = true;
+            }
+        }
     }
 }
 
@@ -119,6 +130,10 @@ async fn main() {
     // do this so we don't get visual garbage
     set_default_filter_mode(FilterMode::Nearest);
     request_new_screen_size(WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32);
+
+
+    // do this so the RNG isn't the fucking same every time
+    rand::srand(macroquad::miniquad::date::now() as u64);
     
 
     // player struct
@@ -131,24 +146,38 @@ async fn main() {
 
 
     let mut enemies: Vec<Enemy> = 
-        vec![
+        vec![ 
             Enemy {
-                pos_x: 69.0,
-                pos_y: 100.0,
-                speed: 100.0,
-                texture: load_texture("textures/pissedenemy.png").await.unwrap(),
-                follow: -1
+                pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32) + rand::gen_range(-100.0, 100.0),
+                pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32) + rand::gen_range(-100.0, 100.0),
+                speed: 0.0,
+                texture: load_texture("textures/almond.png").await.unwrap(),
+                follow: 0
             },
             Enemy {
-                pos_x: 99.0,
-                pos_y: 100.0,
-                speed: 21.0,
-                texture: load_texture("textures/pissedenemy.png").await.unwrap(),
-                follow: -1
+                pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32) + rand::gen_range(-100.0, 100.0),
+                pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32) + rand::gen_range(-100.0, 100.0),
+                speed: 0.0,
+                texture: load_texture("textures/almond.png").await.unwrap(),
+                follow: 0
             },
             Enemy {
-                pos_x: 200.0,
-                pos_y: 200.0,
+                pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32) + rand::gen_range(-100.0, 100.0),
+                pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32) + rand::gen_range(-100.0, 100.0),
+                speed: 0.0,
+                texture: load_texture("textures/almond.png").await.unwrap(),
+                follow: 0
+            },
+            Enemy {
+                pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32) + rand::gen_range(-100.0, 100.0),
+                pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32) + rand::gen_range(-100.0, 100.0),
+                speed: 0.0,
+                texture: load_texture("textures/almond.png").await.unwrap(),
+                follow: 0
+            },
+            Enemy {
+                pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32) + rand::gen_range(-100.0, 100.0),
+                pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32) + rand::gen_range(-100.0, 100.0),
                 speed: 0.0,
                 texture: load_texture("textures/almond.png").await.unwrap(),
                 follow: 0
@@ -157,27 +186,76 @@ async fn main() {
 
     let mut coins: Vec<Coin> = vec![
         Coin {
-            pos_x: 56.0,
-            pos_y: 87.0,
-            texture: load_texture("textures/tposeguy.png").await.unwrap()
+            pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32 - 32.0),
+            pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32 - 32.0),
+            texture: load_texture("textures/tposeguy.png").await.unwrap(),
+            gone: false
+        },
+        Coin {
+            pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32 - 32.0),
+            pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32 - 32.0),
+            texture: load_texture("textures/tposeguy.png").await.unwrap(),
+            gone: false
+        },
+        Coin {
+            pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32 - 32.0),
+            pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32 - 32.0),
+            texture: load_texture("textures/tposeguy.png").await.unwrap(),
+            gone: false
+        },
+        Coin {
+            pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32 - 32.0),
+            pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32 - 32.0),
+            texture: load_texture("textures/tposeguy.png").await.unwrap(),
+            gone: false
+        },
+        Coin {
+            pos_x: rand::gen_range(0.0, WINDOW_WIDTH as f32 - 32.0),
+            pos_y: rand::gen_range(0.0, WINDOW_HEIGHT as f32 - 32.0),
+            texture: load_texture("textures/tposeguy.png").await.unwrap(),
+            gone: false
         }
     ];
 
 
     let mut gamestate: i32 = 0;
+    let mut coincount: i32 = 0;
     
     
     // gameloop
     loop {
+        if coincount == 5 {gamestate = 2;}
+
         // update deltatime
         let deltatime: f32 = get_frame_time();
 
 
         // clear the background
         clear_background(GRAY);
-
-        draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, DARKGRAY);
-
+        
+        if gamestate == 0 {
+            draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, DARKGRAY);
+        }
+        if gamestate == 1 {
+            draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, RED);
+            
+            // some complicated math (meth) used here to get things looking good :D
+            // why do we draw the text behind the player? because it's cool as heck
+            draw_text("you died :(", 
+                      WINDOW_WIDTH as f32 / 2.0 - WINDOW_WIDTH as f32 * 0.2,
+                      WINDOW_HEIGHT as f32 / 2.0, 
+                      60.0, BLACK);
+        }
+        if gamestate == 2 {
+            draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, GREEN);
+            
+            // some complicated math (meth) used here to get things looking good :D
+            // why do we draw the text behind the player? because it's cool as heck
+            draw_text("you won :D", 
+                      WINDOW_WIDTH as f32 / 2.0 - WINDOW_WIDTH as f32 * 0.2,
+                      WINDOW_HEIGHT as f32 / 2.0, 
+                      60.0, BLACK);
+        }
         
         // render the player
         player.render();
@@ -196,15 +274,13 @@ async fn main() {
 
             // render coins
             for coin in &mut coins {
-                coin.render();
+                coin.render(&player, &mut coincount);
             }
         }
 
         
         // draw the version text
         draw_text("Looter v0.69", 20.0, 20.0, 30.0, BLACK);
-        //draw_text(&player.pos_x.to_string(), 69.0, 69.0, 30.0, BLACK);
-        //draw_text(&player.pos_y.to_string(), 69.0, 90.0, 30.0, BLACK);
 
         
         // next frame
