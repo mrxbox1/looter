@@ -6,6 +6,10 @@ const PLAYER_LEFT:      macroquad::input::KeyCode = KeyCode::A;
 const PLAYER_UP:        macroquad::input::KeyCode = KeyCode::W;
 const PLAYER_DOWN:      macroquad::input::KeyCode = KeyCode::S;
 
+// window stuff
+const WINDOW_WIDTH: i32 = 800;
+const WINDOW_HEIGHT: i32 = 600;
+
 
 
 // player
@@ -37,14 +41,17 @@ fn update_player(player: &mut Player, deltatime: &f32) {
     if is_key_down(PLAYER_DOWN) {
         player.pos_y += player.speed * deltatime
     }
+    
+    player.pos_x = clamp(player.pos_x, 0.0, WINDOW_WIDTH as f32 - 32.0);
+    player.pos_y = clamp(player.pos_y, 0.0, WINDOW_HEIGHT as f32 - 32.0);
 }
 
 
 
 // game init
 #[macroquad::main("Looter",                             // window title
-                  640, 480,                             // window width, height
-                  true,                                 // scaling for high DPI
+                  WINDOW_WIDTH, WINDOW_HEIGHT,          // window width, height
+                  false,                                // scaling for high DPI
                   false,                                // fullscreen
                   1,                                    // MSAA sample count
                   true)]                                // window resizable
@@ -52,6 +59,7 @@ async fn main() {
     
     // do this so we don't get visual garbage
     set_default_filter_mode(FilterMode::Nearest);
+    request_new_screen_size(WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32);
     
 
     // player struct
@@ -61,10 +69,6 @@ async fn main() {
         speed: 150.0,
         texture: load_texture("textures/tposeguy.png").await.unwrap()
     };
-
-
-    // tileset & tilemap things
-    let tileset = load_texture("textures/tileset.png").await.unwrap();
     
     
     // gameloop
@@ -76,6 +80,8 @@ async fn main() {
         // clear the background
         clear_background(GRAY);
 
+        draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, RED);
+
         
         // render and update the player
         render_player(&player);
@@ -84,6 +90,8 @@ async fn main() {
         
         // draw the version text
         draw_text("Looter v0.69", 20.0, 20.0, 30.0, BLACK);
+        draw_text(&player.pos_x.to_string(), 69.0, 69.0, 30.0, BLACK);
+        draw_text(&player.pos_y.to_string(), 69.0, 90.0, 30.0, BLACK);
 
         
         // next frame
