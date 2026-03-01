@@ -22,28 +22,30 @@ struct Player {
 
 
 
-// player render functions
-fn render_player(player: &Player) {
-    draw_rectangle(player.pos_x, player.pos_y, 32.0, 32.0, YELLOW);
-    draw_texture(&player.texture, player.pos_x, player.pos_y, WHITE);
-}
+// player impl
+impl Player {
+    fn render_player(&self) {
+        draw_rectangle(self.pos_x, self.pos_y, 32.0, 32.0, YELLOW);
+        draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
+    }
 
-fn update_player(player: &mut Player, deltatime: &f32) {
-    if is_key_down(PLAYER_RIGHT) {
-        player.pos_x += player.speed * deltatime
+    fn update_player(&mut self, deltatime: &f32) {
+        if is_key_down(PLAYER_RIGHT) {
+            self.pos_x += self.speed * deltatime
+        }
+        if is_key_down(PLAYER_LEFT) {
+            self.pos_x -= self.speed * deltatime
+        }
+        if is_key_down(PLAYER_UP) {
+            self.pos_y -= self.speed * deltatime
+        }
+        if is_key_down(PLAYER_DOWN) {
+            self.pos_y += self.speed * deltatime
+        }
+        
+        self.pos_x = clamp(self.pos_x, 0.0, WINDOW_WIDTH as f32 - 32.0);
+        self.pos_y = clamp(self.pos_y, 0.0, WINDOW_HEIGHT as f32 - 32.0);
     }
-    if is_key_down(PLAYER_LEFT) {
-        player.pos_x -= player.speed * deltatime
-    }
-    if is_key_down(PLAYER_UP) {
-        player.pos_y -= player.speed * deltatime
-    }
-    if is_key_down(PLAYER_DOWN) {
-        player.pos_y += player.speed * deltatime
-    }
-    
-    player.pos_x = clamp(player.pos_x, 0.0, WINDOW_WIDTH as f32 - 32.0);
-    player.pos_y = clamp(player.pos_y, 0.0, WINDOW_HEIGHT as f32 - 32.0);
 }
 
 
@@ -80,12 +82,12 @@ async fn main() {
         // clear the background
         clear_background(GRAY);
 
-        draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, RED);
+        draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, DARKGRAY);
 
         
         // render and update the player
-        render_player(&player);
-        update_player(&mut player, &deltatime);
+        player.render_player();
+        player.update_player(&deltatime);
 
         
         // draw the version text
