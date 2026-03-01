@@ -67,25 +67,11 @@ impl Player {
 // enemy impl
 impl Enemy {
     fn render(&self) {
-        draw_rectangle(self.pos_x, self.pos_y, 32.0, 32.0, RED);
+        //draw_rectangle(self.pos_x, self.pos_y, 32.0, 32.0, RED);
         draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
     }
 
-    fn update(&mut self, deltatime: &f32, player: &Player) {
-        /*
-        if is_key_down(PLAYER_RIGHT) {
-            self.pos_x += self.speed * deltatime
-        }
-        if is_key_down(PLAYER_LEFT) {
-            self.pos_x -= self.speed * deltatime
-        }
-        if is_key_down(PLAYER_UP) {
-            self.pos_y -= self.speed * deltatime
-        }
-        if is_key_down(PLAYER_DOWN) {
-            self.pos_y += self.speed * deltatime
-        }
-        */
+    fn update(&mut self, deltatime: &f32, player: &Player, gamestate: &mut i32) {
         
         // self.follow = -1? run from the player
         // otherwise, follow the player
@@ -104,6 +90,12 @@ impl Enemy {
 
         self.pos_x = clamp(self.pos_x, 0.0, WINDOW_WIDTH as f32 - 32.0);
         self.pos_y = clamp(self.pos_y, 0.0, WINDOW_HEIGHT as f32 - 32.0);
+
+        if Rect::new(self.pos_x + 8.0, self.pos_y + 8.0, 16.0, 16.0)
+            .overlaps(
+                &Rect::new(player.pos_x + 8.0, player.pos_y + 8.0, 16.0, 16.0)) {
+            *gamestate = 1;
+        }
     }
 }
 
@@ -113,7 +105,6 @@ impl Coin {
         //draw_texture(&self.texture, self.pos_x, self.pos_y, WHITE);
     }
 }
-
 
 
 // game init
@@ -154,6 +145,13 @@ async fn main() {
                 speed: 21.0,
                 texture: load_texture("textures/pissedenemy.png").await.unwrap(),
                 follow: -1
+            },
+            Enemy {
+                pos_x: 200.0,
+                pos_y: 200.0,
+                speed: 0.0,
+                texture: load_texture("textures/almond.png").await.unwrap(),
+                follow: 0
             }
     ];
 
@@ -164,6 +162,9 @@ async fn main() {
             texture: load_texture("textures/tposeguy.png").await.unwrap()
         }
     ];
+
+
+    let mut gamestate: i32 = 0;
     
     
     // gameloop
@@ -178,27 +179,32 @@ async fn main() {
         draw_rectangle(0.0, 0.0, WINDOW_WIDTH as f32, WINDOW_HEIGHT as f32, DARKGRAY);
 
         
-        // render and update the player
+        // render the player
         player.render();
-        player.update(&deltatime);
+        
 
+        // if the game is still playing
+        if gamestate == 0 {
+            // update the player
+            player.update(&deltatime);
 
-        // render and update enemies
-        for enemy in &mut enemies {
-            enemy.render();
-            enemy.update(&deltatime, &player);
-        }
+            // render and update enemies
+            for enemy in &mut enemies {
+                enemy.render();
+                enemy.update(&deltatime, &player, &mut gamestate);
+            }
 
-        // render coins
-        for coin in &mut coins {
-            coin.render();
+            // render coins
+            for coin in &mut coins {
+                coin.render();
+            }
         }
 
         
         // draw the version text
         draw_text("Looter v0.69", 20.0, 20.0, 30.0, BLACK);
-        draw_text(&player.pos_x.to_string(), 69.0, 69.0, 30.0, BLACK);
-        draw_text(&player.pos_y.to_string(), 69.0, 90.0, 30.0, BLACK);
+        //draw_text(&player.pos_x.to_string(), 69.0, 69.0, 30.0, BLACK);
+        //draw_text(&player.pos_y.to_string(), 69.0, 90.0, 30.0, BLACK);
 
         
         // next frame
